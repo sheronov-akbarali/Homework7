@@ -21,3 +21,50 @@ model Product {
   price     Float
   createdAt DateTime @default(now())
 }
+
+// One-to-many: bitta Teacher ko'p Course'larga ega
+model Teacher {
+  id        Int      @id @default(autoincrement())
+  fullName  String
+  email     String   @unique
+  createdAt DateTime @default(now())
+
+  courses Course[]
+}
+
+model Course {
+  id          Int      @id @default(autoincrement())
+  title       String
+  description String?
+  createdAt   DateTime @default(now())
+
+  teacherId Int
+  teacher   Teacher @relation(fields: [teacherId], references: [id])
+
+  // Many-to-many: Course <-> Student, Enrollment orqali
+  enrollments Enrollment[]
+}
+
+model Student {
+  id        Int      @id @default(autoincrement())
+  fullName  String
+  email     String   @unique
+  createdAt DateTime @default(now())
+
+  // Many-to-many: Student <-> Course, Enrollment orqali
+  enrollments Enrollment[]
+}
+
+// Student va Course orasidagi many-to-many bog'lanishni ifodalovchi join jadval
+model Enrollment {
+  id         Int      @id @default(autoincrement())
+  enrolledAt DateTime @default(now())
+
+  studentId Int
+  student   Student @relation(fields: [studentId], references: [id])
+
+  courseId Int
+  course   Course @relation(fields: [courseId], references: [id])
+
+  @@unique([studentId, courseId])
+}
